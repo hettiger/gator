@@ -1,15 +1,19 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"log"
 	"os"
 
 	"github.com/hettiger/gator/internal/config"
+	"github.com/hettiger/gator/internal/database"
+	_ "github.com/lib/pq"
 )
 
 type state struct {
 	cfg *config.Config
+	db  *database.Queries
 }
 
 func main() {
@@ -18,14 +22,21 @@ func main() {
 		log.Fatal(err)
 	}
 
+	db, err := sql.Open("postgres", cfg.DatabaseURL)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	s := &state{
 		cfg: &cfg,
+		db:  database.New(db),
 	}
 
 	cmds := commands{
 		handlers: map[string]func(*state, command) error{},
 	}
 
+	cmds.register("register", handlerRegister)
 	cmds.register("login", handlerLogin)
 
 	args := os.Args
