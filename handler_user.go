@@ -55,6 +55,25 @@ func handlerLogin(s *state, cmd command) error {
 	return nil
 }
 
+func handlerUsers(s *state, cmd command) error {
+	users, err := s.db.GetUsers(context.Background())
+	if err != nil {
+		return err
+	}
+
+	for _, u := range users {
+		marker := ""
+
+		if s.cfg.CurrentUserName == u.Name {
+			marker = " (current)"
+		}
+
+		fmt.Printf("* %s%s\n", u.Name, marker)
+	}
+
+	return nil
+}
+
 func handlerReset(s *state, cmd command) error {
 	return s.db.TruncateUsers(context.Background())
 }

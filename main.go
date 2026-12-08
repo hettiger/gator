@@ -38,6 +38,7 @@ func main() {
 
 	cmds.register("register", handlerRegister)
 	cmds.register("login", handlerLogin)
+	cmds.register("users", handlerUsers)
 	cmds.register("reset", handlerReset)
 
 	args := os.Args
