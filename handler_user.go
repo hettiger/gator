@@ -54,3 +54,7 @@ func handlerLogin(s *state, cmd command) error {
 
 	return nil
 }
+
+func handlerReset(s *state, cmd command) error {
+	return s.db.TruncateUsers(context.Background())
+}
