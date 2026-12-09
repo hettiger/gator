@@ -41,6 +41,8 @@ func main() {
 	cmds.register("users", handlerUsers)
 	cmds.register("reset", handlerReset)
 
+	cmds.register("agg", handlerAgg)
+
 	args := os.Args
 	if len(args) < 2 {
 		fmt.Println("not enough arguments were provided")
