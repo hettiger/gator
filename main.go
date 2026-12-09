@@ -42,6 +42,7 @@ func main() {
 	cmds.register("reset", handlerReset)
 
 	cmds.register("agg", handlerAgg)
+	cmds.register("addfeed", handlerAddfeed)
 
 	args := os.Args
 	if len(args) < 2 {

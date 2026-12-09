@@ -75,5 +75,5 @@ func handlerUsers(s *state, cmd command) error {
 }
 
 func handlerReset(s *state, cmd command) error {
-	return s.db.TruncateUsers(context.Background())
+	return s.db.DeleteUsers(context.Background())
 }
