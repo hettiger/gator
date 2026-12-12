@@ -2,12 +2,15 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"log"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/hettiger/gator/internal/database"
+	"github.com/lib/pq"
 )
 
 var (
@@ -56,7 +59,47 @@ func scrapeFeeds(db *database.Queries) error {
 
 	for _, rssItem := range rssFeed.Channel.Item {
 		fmt.Println("- " + rssItem.Title)
+
+		now := time.Now()
+
+		_, err := db.CreatePost(context.Background(), database.CreatePostParams{
+			ID:          uuid.New(),
+			CreatedAt:   now,
+			UpdatedAt:   now,
+			Title:       rssItem.Title,
+			Url:         rssItem.Link,
+			Description: rssItem.Description,
+			PublishedAt: tryParseRSSPublishedAt(rssItem.PubDate),
+			FeedID:      feed.ID,
+		})
+		if err != nil {
+			var pqErr *pq.Error
+			if errors.As(err, &pqErr) && pqErr.Code == "23505" {
+				continue // duplicate URL, ignore it
+			}
+			log.Default().Printf("create post failed: %v", err)
+		}
 	}
 
 	return nil
+}
+
+var supportedRSSPublishedAtLayouts = []string{
+	time.RFC3339Nano,
+	time.RFC3339,
+	time.RFC1123Z,
+	time.RFC1123,
+}
+
+func tryParseRSSPublishedAt(p string) sql.NullTime {
+	for _, layout := range supportedRSSPublishedAtLayouts {
+		if t, err := time.Parse(layout, p); err == nil {
+			return sql.NullTime{
+				Time:  t,
+				Valid: true,
+			}
+		}
+	}
+
+	return sql.NullTime{}
 }
