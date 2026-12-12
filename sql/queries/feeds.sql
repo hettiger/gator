@@ -22,3 +22,9 @@ UPDATE feeds
 SET updated_at = sqlc.arg(fetched_at), last_fetched_at = sqlc.arg(fetched_at)
 WHERE id = $1
 RETURNING *;
+
+-- name: GetNextFeedToFetch :one
+SELECT *
+FROM feeds
+ORDER BY last_fetched_at ASC NULLS FIRST
+LIMIT 1;
