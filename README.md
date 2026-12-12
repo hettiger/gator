@@ -20,7 +20,7 @@ gator is a little CLI aggregator for RSS feeds.
 1. Create a database called `gator`.
 2. Configure the `db_url` matching your environment:
 
-```json
+```json5
 // `~/.gatorconfig.json`
 
 {
