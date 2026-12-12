@@ -16,3 +16,9 @@ SELECT
     users.name as user_name
 FROM feeds
 JOIN users ON feeds.user_id = users.id;
+
+-- name: MarkFeedFetched :one
+UPDATE feeds
+SET updated_at = sqlc.arg(fetched_at), last_fetched_at = sqlc.arg(fetched_at)
+WHERE id = $1
+RETURNING *;
