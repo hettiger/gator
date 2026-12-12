@@ -15,7 +15,7 @@ var (
 	ErrMissingFeedURL  = errors.New("missing feed URL")
 )
 
-func handlerAddfeed(s *state, cmd command) error {
+func handlerAddfeed(s *state, cmd command, user database.User) error {
 	if len(cmd.arguments) == 0 {
 		return ErrMissingFeedName
 	}
@@ -25,11 +25,6 @@ func handlerAddfeed(s *state, cmd command) error {
 		return ErrMissingFeedURL
 	}
 	feedURL := cmd.arguments[1]
-
-	user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
-	if err != nil {
-		return err
-	}
 
 	now := time.Now()
 
