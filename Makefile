@@ -1,6 +1,6 @@
-.PHONY: all migrate-up migrate-status migrate-down sqlc-generate build
+.PHONY: all migrate-up migrate-status migrate-down sqlc-generate install
 
-all: migrate-up sqlc-generate build
+all: migrate-up sqlc-generate install
 
 migrate-up:
 	goose postgres "postgres://postgres:postgres@localhost:5432/gator?sslmode=disable" up -dir sql/schema
@@ -14,5 +14,5 @@ migrate-down:
 sqlc-generate:
 	sqlc generate
 
-build:
-	go build .
+install:
+	go install .
